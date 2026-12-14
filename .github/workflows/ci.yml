@@ -21,6 +21,17 @@ jobs:
         with:
           php-version: '8.2'
 
+      - name: Trouver le dossier du cache Composer
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Mettre en cache les paquets Composer
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('composer.lock') }}
+          restore-keys: ${{ runner.os }}-composer-
+  
       - name: Valider composer.json
         run: composer validate --strict
 
